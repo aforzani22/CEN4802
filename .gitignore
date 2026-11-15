@@ -4,3 +4,9 @@ target/
 
 logs/
 *.log
+
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
