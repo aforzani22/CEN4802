@@ -15,7 +15,7 @@ provider "docker" {
 
 # Reference the existing Docker image
 data "docker_image" "tasktracker" {
-  name = "cen4802:monitor"
+  name = "cen4802:final"
 }
 
 # Create a dedicated network
