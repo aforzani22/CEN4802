@@ -1,11 +1,12 @@
+
 name: Java CI with Maven
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
   workflow_dispatch:
 
@@ -27,6 +28,42 @@ jobs:
       - name: Build, test, and package with Maven
         run: mvn --batch-mode clean package
 
+      - name: Build Docker image
+        run: docker build -t cen4802:final .
+
+      - name: Start application container
+        run: |
+          docker run -d --name cen4802-ci \
+            -p 127.0.0.1:8087:8080 cen4802:final
+
+      - name: Wait for application readiness
+        run: |
+          for i in {1..30}; do
+            if curl --fail --silent http://localhost:8087/api/tasks/summary; then
+              echo "Application is ready!"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application failed to start"
+          exit 1
+
+      - name: Run automated k6 performance tests
+        shell: bash
+        run: |
+          docker run --rm -i --network host \
+            -e BASE_URL=http://127.0.0.1:8087 \
+            grafana/k6:latest run - \
+            < performance/load-test.js | tee k6-results.txt
+
+      - name: Upload performance test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cen4802-performance-results
+          path: k6-results.txt
+          if-no-files-found: ignore
+
       - name: Upload packaged JAR
         uses: actions/upload-artifact@v7
         with:
@@ -34,12 +71,8 @@ jobs:
           path: target/*.jar
           if-no-files-found: error
 
-
-      - name: Build Docker image
-        run: docker build -t cen4802:midterm .
-
-      - name: Export Docker image
-        run: docker save cen4802:midterm | gzip > cen4802-image.tar.gz
+      - name: Export verified Docker image
+        run: docker save cen4802:final | gzip > cen4802-image.tar.gz
 
       - name: Upload Docker image
         uses: actions/upload-artifact@v7
@@ -47,3 +80,11 @@ jobs:
           name: cen4802-docker-image
           path: cen4802-image.tar.gz
           if-no-files-found: error
+
+      - name: Display application logs on failure
+        if: failure()
+        run: docker logs --tail 100 cen4802-ci || true
+
+      - name: Clean up test container
+        if: always()
+        run: docker rm -f cen4802-ci || true

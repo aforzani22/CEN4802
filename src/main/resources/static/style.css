@@ -91,3 +91,33 @@ li {
 .clear-completed-button:hover {
     background-color: #1d4ed8;
 }
+
+.task-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.summary-card {
+    background-color: #f8faff;
+    border-radius: 8px;
+    padding: 16px 8px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.summary-card strong {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+
+.summary-card span {
+    color: #333;
+    font-size: 14px;
+}
+
+#totalTasks { color: #2854a4; }
+#completedTasks { color: #24763a; }
+#pendingTasks { color: #a35b10; }

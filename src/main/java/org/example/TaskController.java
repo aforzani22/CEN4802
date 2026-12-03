@@ -1,4 +1,3 @@
-
 package org.example;
 
 import org.springframework.http.HttpStatus;
@@ -28,6 +27,21 @@ public class TaskController {
         logger.debug("DEBUG: Current task count={}", tasks.size());
 
         return tasks;
+    }
+
+    @GetMapping("/summary")
+    public TaskSummary getSummary() {
+        List<Task> snapshot = List.copyOf(tasks);
+        int total = snapshot.size();
+        int completed = (int) snapshot.stream()
+                .filter(Task::isCompleted)
+                .count();
+        int pending = total - completed;
+
+        logger.info("Task summary requested: total={}, completed={}, pending={}",
+                total, completed, pending);
+
+        return new TaskSummary(total, completed, pending);
     }
 
     @PostMapping
@@ -114,6 +128,9 @@ public class TaskController {
         }
 
         logger.info("Task deleted successfully: id={}", id);
+    }
+
+    public record TaskSummary(int total, int completed, int pending) {
     }
 
     public record TaskRequest(String title) {
