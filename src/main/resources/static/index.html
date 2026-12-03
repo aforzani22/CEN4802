@@ -20,6 +20,21 @@
         Add tasks, mark them as completed, or remove them.
     </p>
 
+    <section class="task-summary" aria-label="Task statistics" aria-live="polite">
+        <div class="summary-card">
+            <strong id="totalTasks">0</strong>
+            <span>Total tasks</span>
+        </div>
+        <div class="summary-card">
+            <strong id="completedTasks">0</strong>
+            <span>Completed</span>
+        </div>
+        <div class="summary-card">
+            <strong id="pendingTasks">0</strong>
+            <span>Pending</span>
+        </div>
+    </section>
+
     <form id="taskForm">
 
         <input
@@ -81,6 +96,26 @@
             await response.json();
 
         displayTasks(tasks);
+        await loadSummary();
+    }
+
+    async function loadSummary() {
+        try {
+            const response = await fetch("/api/tasks/summary");
+            if (!response.ok) {
+                throw new Error("Unable to load task statistics.");
+            }
+
+            const summary = await response.json();
+            document.getElementById("totalTasks").textContent = summary.total;
+            document.getElementById("completedTasks").textContent = summary.completed;
+            document.getElementById("pendingTasks").textContent = summary.pending;
+        } catch (error) {
+            console.error(error);
+            for (const id of ["totalTasks", "completedTasks", "pendingTasks"]) {
+                document.getElementById(id).textContent = "—";
+            }
+        }
     }
 
 
